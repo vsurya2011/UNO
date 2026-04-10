@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UNO PRO - Ultimate Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --red: #eb2f06; --yellow: #f1c40f; --green: #2ecc71; --blue: #0984e3;
+            --dark: #1e272e; --card-border: #ffffff;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: var(--dark); color: white; margin: 0; 
+            overflow: hidden; height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* Overlays */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+        }
+        .modal {
+            background: #2d3436; padding: 30px; border-radius: 25px; width: 100%; max-width: 400px;
+            text-align: center; border: 2px solid #444; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        /* UI Elements */
+        input { 
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; 
+            border: 2px solid #485460; background: #1e272e; color: white; font-size: 1rem;
+        }
+        .btn {
+            width: 100%; padding: 15px; border-radius: 12px; border: none; 
+            font-weight: 800; cursor: pointer; margin-top: 10px; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-primary { background: var(--red); color: white; box-shadow: 0 4px 0 #b33939; }
+        .btn-primary:active { transform: translateY(3px); box-shadow: none; }
+        .btn-secondary { background: #485460; color: white; }
+        
+        /* UNO Button Style */
+        .btn-uno { 
+            background: linear-gradient(45deg, #f0932b, #eb2f06); 
+            color: white; border: 3px solid white; width: 80px; height: 80px; 
+            border-radius: 50%; font-size: 14px; position: absolute; right: 20px; bottom: 220px;
+            display: none; animation: pulse 1s infinite; box-shadow: 0 0 20px rgba(235, 47, 6, 0.6);
+        }
+
+        /* Real UNO Card Design */
+        .card {
+            width: 80px; height: 125px; border-radius: 10px; border: 4px solid var(--card-border);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 24px; font-weight: 900; position: relative; overflow: hidden;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4); cursor: pointer; user-select: none;
+        }
+        .card::before { 
+            content: ''; position: absolute; width: 120%; height: 70%;
+            background: rgba(255,255,255,0.2); border-radius: 50%;
+            transform: rotate(-45deg); z-index: 1;
+        }
+        .card-val { z-index: 2; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .corner { position: absolute; font-size: 12px; z-index: 2; padding: 4px; }
+        .top-left { top: 0; left: 0; }
+        .bottom-right { bottom: 0; right: 0; transform: rotate(180deg); }
+
+        .red { background: var(--red); }
+        .yellow { background: var(--yellow); }
+        .green { background: var(--green); }
+        .blue { background: var(--blue); }
+        .special { background: #111; border-color: #fff; }
+
+        /* Layout */
+        #game-ui { display: none; height: 100%; flex-direction: column; background: radial-gradient(circle, #2c3e50, #000); }
+        .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); }
+        .play-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; position: relative; }
+        
+        .penalty-badge {
+            background: #ff3f34; padding: 5px 15px; border-radius: 20px; 
+            font-weight: bold; animation: pulse 1s infinite;
+        }
+
+        .hand-container { 
+            height: 200px; display: flex; align-items: center; justify-content: center;
+            padding: 20px; overflow-x: auto; width: 100%;
+        }
+        .my-hand { display: flex; padding: 20px; }
+        .my-hand .card { margin-left: -40px; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .my-hand .card:hover { transform: translateY(-40px) scale(1.1); z-index: 100; margin-right: 20px; }
+
+        /* Global Notification */
+        #game-notification {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--yellow); color: black; padding: 10px 30px; border-radius: 50px;
+            font-weight: 900; z-index: 2000; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        /* Ranking Table */
+        .rank-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .rank-table td { padding: 10px; border-bottom: 1px solid #444; }
+        
+        #color-picker { display: none; gap: 15px; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 50px; }
+        .color-dot { width: 45px; height: 45px; border-radius: 50%; border: 3px solid white; cursor: pointer; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="game-notification">UNO! Surya shouted!</div>
+
+    <div id="lobby-overlay" class="overlay">
+        <div class="modal">
+            <h1 style="color: var(--red); font-size: 3rem; margin: 0;">UNO</h1>
+            <h3 style="margin-bottom: 20px; letter-spacing: 5px;">PRO</h3>
+            <input type="text" id="userName" placeholder="Enter Nickname">
+            <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
+            <div style="margin: 15px 0; color: #777; font-weight: bold;">OR</div>
+            <input type="number" id="joinCode" placeholder="4-Digit Code">
+            <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+        </div>
+    </div>
+
+    <div id="waiting-overlay" class="overlay" style="display:none;">
+        <div class="modal">
+            <h2 style="margin:0">Room Code</h2>
+            <h1 id="display-code" style="color:var(--yellow); font-size: 3rem; margin: 10px 0;">----</h1>
+            <div id="player-list" style="margin: 20px 0; text-align: left; max-height: 150px; overflow-y: auto;"></div>
+            <p id="waiting-msg">Waiting for host to start...</p>
+            <button id="start-btn" class="btn btn-primary" style="display:none;" onclick="handleStartGame()">START GAME</button>
+        </div>
+    </div>
+
+    <div id="score-overlay" class="overlay" style="display:none;">
+        <div class="modal">
+            <h1 id="win-status" style="color:var(--green)">MATCH OVER!</h1>
+            <h3 id="winner-announcement" style="color:white; margin-bottom: 20px;"></h3>
+            <table class="rank-table" id="rank-list"></table>
+            <button id="host-replay-btn" class="btn btn-primary" style="display:none;" onclick="handleStartGame()">Play Again</button>
+            <button class="btn btn-secondary" onclick="location.reload()">Exit to Lobby</button>
+        </div>
+    </div>
+
+    <div id="game-ui">
+        <div class="header">
+            <div>
+                <div id="turn-indicator" style="font-size: 1.2rem; font-weight: 800;">Turn: --</div>
+                <div id="current-color-text" style="font-size: 0.8rem; text-transform: uppercase;">Color: --</div>
+            </div>
+            <div id="room-info" style="text-align: right; opacity: 0.7;">Code: ----</div>
+        </div>
+
+        <div class="play-area">
+            <div id="penalty-notif" class="penalty-badge" style="display:none;">STACKED: +0</div>
+            
+            <div style="display: flex; gap: 40px; align-items: center;">
+                <div class="card special" onclick="drawCard()" style="border-style: dashed;">
+                    <div class="card-val" style="font-size: 14px;">DRAW</div>
+                </div>
+                <div id="discard-pile"></div>
+            </div>
+
+            <button id="uno-btn" class="btn-uno" onclick="shoutUno()">UNO!</button>
+
+            <div id="color-picker">
+                <div class="color-dot red" onclick="selectColor('red')"></div>
+                <div class="color-dot yellow" onclick="selectColor('yellow')"></div>
+                <div class="color-dot green" onclick="selectColor('green')"></div>
+                <div class="color-dot blue" onclick="selectColor('blue')"></div>
+            </div>
+        </div>
+
+        <div class="hand-container">
+            <div id="my-hand" class="my-hand"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWwxPUlxh6yAsnP2VWTmNufbazsia5P9o",
+            authDomain: "unomax-ee541.firebaseapp.com",
+            projectId: "unomax-ee541",
+            storageBucket: "unomax-ee541.firebasestorage.app",
+            messagingSenderId: "14531953",
+            appId: "1:14531953:web:2c402025159cf5f4b70ad0",
+            measurementId: "G-3ZG95KREGY"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let myId = 'p_' + Math.random().toString(36).substr(2, 6);
+        let myName = "", roomCode = "", isHost = false, gameState = null;
+        let pendingWildIndex = null;
+        let hasShoutedUno = false;
+
+        // --- ROOM MANAGEMENT ---
+        window.createRoom = function() {
+            myName = document.getElementById('userName').value;
+            if(!myName) return alert("Nickname required!");
+            roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+            isHost = true;
+            
+            const initData = {
+                code: roomCode, host: myId, status: 'lobby',
+                players: [{ id: myId, name: myName, cards: [], score: 0 }],
+                turn: 0, direction: 1, currentColor: '',
+                penalty: 0, discardPile: [{color: 'special', value: '🎨'}],
+                lastEvent: ""
+            };
+            set(ref(db, 'rooms/' + roomCode), initData);
+            initListeners();
+        };
+
+        window.joinRoom = function() {
+            myName = document.getElementById('userName').value;
+            roomCode = document.getElementById('joinCode').value;
+            if(!myName || !roomCode) return alert("Missing details!");
+
+            onValue(ref(db, 'rooms/' + roomCode), (snap) => {
+                const data = snap.val();
+                if(!data) return alert("Room not found!");
+                const playerExists = data.players.find(p => p.id === myId);
+                if(!playerExists && data.status === 'lobby') {
+                    const updated = [...data.players, { id: myId, name: myName, cards: [], score: 0 }];
+                    update(ref(db, 'rooms/' + roomCode), { players: updated });
+                }
+                if(data.host === myId) isHost = true;
+            }, { onlyOnce: true });
+            initListeners();
+        };
+
+        function initListeners() {
+            document.getElementById('lobby-overlay').style.display = 'none';
+            document.getElementById('waiting-overlay').style.display = 'flex';
+            document.getElementById('display-code').innerText = roomCode;
+
+            onValue(ref(db, 'rooms/' + roomCode), (snap) => {
+                const oldStatus = gameState?.status;
+                gameState = snap.val();
+                if(!gameState) return;
+                
+                // Show Notifications (UNO Shout / Win)
+                if(gameState.lastEvent && gameState.lastEvent !== "") {
+                    showUINotif(gameState.lastEvent);
+                }
+
+                if(oldStatus !== 'ended' && gameState.status === 'ended') {
+                    triggerConfetti();
+                }
+
+                refreshUI();
+            });
+        }
+
+        function showUINotif(msg) {
+            const el = document.getElementById('game-notification');
+            el.innerText = msg;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+
+        // --- GAME LOGIC ---
+        window.handleStartGame = function() {
+            let deck = [];
+            const colors = ['red', 'yellow', 'green', 'blue'];
+            const vals = ['0','1','2','3','4','5','6','7','8','9','Skip','Rev','+2'];
+            
+            colors.forEach(c => vals.forEach(v => {
+                deck.push({color: c, value: v});
+                if(v !== '0') deck.push({color: c, value: v});
+            }));
+            for(let i=0; i<4; i++) {
+                deck.push({color: 'special', value: '🎨'});
+                deck.push({color: 'special', value: '+4'});
+            }
+            deck = deck.sort(() => Math.random() - 0.5);
+
+            // Keep scores from current players
+            const updatedPlayers = gameState.players.map(p => ({
+                ...p, cards: deck.splice(0, 7)
+            }));
+
+            const firstCard = deck.pop();
+            update(ref(db, 'rooms/' + roomCode), {
+                status: 'playing',
+                players: updatedPlayers,
+                deck: deck,
+                discardPile: [firstCard],
+                currentColor: firstCard.color === 'special' ? 'red' : firstCard.color,
+                turn: 0,
+                penalty: 0,
+                direction: 1,
+                lastEvent: "Game Started!"
+            });
+        };
+
+        function refreshUI() {
+            if(gameState.status === 'lobby') {
+                document.getElementById('player-list').innerHTML = gameState.players.map(p => `<div>🔥 ${p.name}</div>`).join('');
+                if(isHost) document.getElementById('start-btn').style.display = 'block';
+            }
+
+            if(gameState.status === 'playing') {
+                document.getElementById('waiting-overlay').style.display = 'none';
+                document.getElementById('score-overlay').style.display = 'none';
+                document.getElementById('game-ui').style.display = 'flex';
+                renderGame();
+            }
+
+            if(gameState.status === 'ended') {
+                showRanking();
+            }
+        }
+
+        function renderGame() {
+            const me = gameState.players.find(p => p.id === myId);
+            const activePlayer = gameState.players[gameState.turn];
+            
+            document.getElementById('turn-indicator').innerText = (activePlayer.id === myId) ? "YOUR TURN" : `${activePlayer.name}'s Turn`;
+            document.getElementById('turn-indicator').style.color = (activePlayer.id === myId) ? 'var(--green)' : 'white';
+            document.getElementById('room-info').innerText = "Code: " + roomCode;
+            document.getElementById('current-color-text').innerText = "Color: " + gameState.currentColor;
+            document.getElementById('current-color-text').style.color = `var(--${gameState.currentColor})`;
+
+            // UNO Button visibility
+            const unoBtn = document.getElementById('uno-btn');
+            if(me.cards.length === 1 && !hasShoutedUno) {
+                unoBtn.style.display = 'block';
+            } else {
+                unoBtn.style.display = 'none';
+            }
+
+            const penaltyEl = document.getElementById('penalty-notif');
+            if(gameState.penalty > 0) {
+                penaltyEl.style.display = 'block';
+                penaltyEl.innerText = `STACKED PENALTY: +${gameState.penalty}`;
+            } else {
+                penaltyEl.style.display = 'none';
+            }
+
+            const topCard = gameState.discardPile[gameState.discardPile.length - 1];
+            document.getElementById('discard-pile').innerHTML = createCardHTML({
+                color: topCard.color === 'special' ? gameState.currentColor : topCard.color,
+                value: topCard.value
+            }, false);
+
+            document.getElementById('my-hand').innerHTML = me.cards.map((c, i) => 
+                createCardHTML(c, activePlayer.id === myId, i)
+            ).join('');
+        }
+
+        function createCardHTML(card, isClickable, index) {
+            return `
+                <div class="card ${card.color}" ${isClickable ? `onclick="playCard(${index})"` : ''}>
+                    <div class="corner top-left">${card.value}</div>
+                    <div class="card-val">${card.value}</div>
+                    <div class="corner bottom-right">${card.value}</div>
+                </div>
+            `;
+        }
+
+        window.playCard = function(index) {
+            const meIdx = gameState.players.findIndex(p => p.id === myId);
+            const card = gameState.players[meIdx].cards[index];
+            const topCard = gameState.discardPile[gameState.discardPile.length - 1];
+
+            if(gameState.penalty > 0) {
+                if(card.value === '+2' || card.value === '+4') { } else {
+                    return alert("Stack +2/+4 or DRAW!");
+                }
+            }
+
+            const isMatch = card.color === gameState.currentColor || card.value === topCard.value || card.color === 'special';
+
+            if(isMatch) {
+                if(card.color === 'special') {
+                    pendingWildIndex = index;
+                    document.getElementById('color-picker').style.display = 'flex';
+                } else {
+                    processMove(index, card.color);
+                }
+            }
+        };
+
+        window.selectColor = function(color) {
+            document.getElementById('color-picker').style.display = 'none';
+            processMove(pendingWildIndex, color);
+        };
+
+        function processMove(cardIdx, newColor) {
+            const players = [...gameState.players];
+            const meIdx = players.findIndex(p => p.id === myId);
+            const card = players[meIdx].cards.splice(cardIdx, 1)[0];
+            
+            // Reset UNO shout flag if playing a card (unless it's the winning card)
+            if(players[meIdx].cards.length > 1) hasShoutedUno = false;
+
+            gameState.discardPile.push(card);
+            
+            let nextPenalty = gameState.penalty;
+            if(card.value === '+2') nextPenalty += 2;
+            if(card.value === '+4') nextPenalty += 4;
+
+            let nextTurn = (gameState.turn + gameState.direction + players.length) % players.length;
+
+            if(card.value === 'Rev') gameState.direction *= -1;
+            if(card.value === 'Skip' && nextPenalty === 0) {
+                nextTurn = (nextTurn + gameState.direction + players.length) % players.length;
+            }
+
+            // Check Win
+            if(players[meIdx].cards.length === 0) {
+                players[meIdx].score += 1;
+                update(ref(db, 'rooms/' + roomCode), { 
+                    status: 'ended', 
+                    players: players, 
+                    lastEvent: `🏆 ${players[meIdx].name} WON THE MATCH!` 
+                });
+                return;
+            }
+
+            update(ref(db, 'rooms/' + roomCode), {
+                players: players,
+                turn: nextTurn,
+                direction: gameState.direction,
+                discardPile: gameState.discardPile,
+                currentColor: newColor,
+                penalty: nextPenalty,
+                lastEvent: "" // Clear event after move
+            });
+        }
+
+        window.shoutUno = function() {
+            hasShoutedUno = true;
+            update(ref(db, 'rooms/' + roomCode), { 
+                lastEvent: `🔔 UNO! ${myName} has only 1 card!` 
+            });
+            document.getElementById('uno-btn').style.display = 'none';
+        };
+
+        window.drawCard = function() {
+            if(gameState.players[gameState.turn].id !== myId) return;
+            const players = [...gameState.players];
+            const meIdx = players.findIndex(p => p.id === myId);
+            
+            if(gameState.penalty > 0) {
+                for(let i=0; i < gameState.penalty; i++) {
+                    if(gameState.deck.length > 0) players[meIdx].cards.push(gameState.deck.pop());
+                }
+                gameState.penalty = 0;
+            } else {
+                if(gameState.deck.length > 0) players[meIdx].cards.push(gameState.deck.pop());
+            }
+
+            hasShoutedUno = false; // Reset if you draw
+            const nextTurn = (gameState.turn + gameState.direction + players.length) % players.length;
+            update(ref(db, 'rooms/' + roomCode), {
+                players: players,
+                turn: nextTurn,
+                penalty: 0,
+                deck: gameState.deck,
+                lastEvent: ""
+            });
+        }
+
+        function showRanking() {
+            document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('score-overlay').style.display = 'flex';
+            
+            const sorted = [...gameState.players].sort((a,b) => b.score - a.score);
+            const winner = sorted[0];
+            
+            document.getElementById('winner-announcement').innerText = `${winner.name} is currently leading!`;
+            
+            document.getElementById('rank-list').innerHTML = sorted.map((p, i) => `
+                <tr>
+                    <td>#${i+1}</td>
+                    <td>${p.name}</td>
+                    <td style="color:var(--yellow)">${p.score} Wins</td>
+                </tr>
+            `).join('');
+
+            if(isHost) {
+                document.getElementById('host-replay-btn').style.display = 'block';
+            }
+        }
+
+        function triggerConfetti() {
+            const duration = 4 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ 
+                    particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, 
+                    colors: ['#eb2f06', '#f1c40f', '#2ecc71', '#0984e3'] 
+                });
+                confetti({ 
+                    particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, 
+                    colors: ['#eb2f06', '#f1c40f', '#2ecc71', '#0984e3'] 
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+    </script>
+</body>
+</html>
