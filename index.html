@@ -109,7 +109,7 @@
 </head>
 <body>
 
-    <div id="game-notification">UNO! Surya shouted!</div>
+    <div id="game-notification">UNO!</div>
 
     <div id="lobby-overlay" class="overlay">
         <div class="modal">
@@ -178,17 +178,19 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
 
+        // Updated Firebase configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyCWwxPUlxh6yAsnP2VWTmNufbazsia5P9o",
-            authDomain: "unomax-ee541.firebaseapp.com",
-            projectId: "unomax-ee541",
-            storageBucket: "unomax-ee541.firebasestorage.app",
-            messagingSenderId: "14531953",
-            appId: "1:14531953:web:2c402025159cf5f4b70ad0",
-            measurementId: "G-3ZG95KREGY"
+            apiKey: "AIzaSyCcaQc1EVbfjcpqk7c029_lSA0SariGkPg",
+            authDomain: "unopro-e0784.firebaseapp.com",
+            databaseURL: "https://unopro-e0784-default-rtdb.firebaseio.com",
+            projectId: "unopro-e0784",
+            storageBucket: "unopro-e0784.firebasestorage.app",
+            messagingSenderId: "853377868103",
+            appId: "1:853377868103:web:8e6eec31c146d859cc6c62",
+            measurementId: "G-N7SPESN730"
         };
 
         const app = initializeApp(firebaseConfig);
