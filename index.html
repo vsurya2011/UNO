@@ -2,109 +2,82 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>UNO PRO - Ultimate Edition</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>window.confetti || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"><\/script>');</script>
     <style>
-        :root {
-            --red: #eb2f06; --yellow: #f1c40f; --green: #2ecc71; --blue: #0984e3;
-            --dark: #1e272e; --card-border: #ffffff;
-        }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
-        body { 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
-            background: var(--dark); color: white; margin: 0; 
-            overflow: hidden; height: 100vh; display: flex; flex-direction: column;
-        }
+        :root { --red:#eb2f06; --yellow:#f1c40f; --green:#2ecc71; --blue:#0984e3; --dark:#1e272e; --card-border:#fff; --cw:80px; }
+        * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; outline:none; }
+        body { font-family:'Segoe UI',Roboto,sans-serif; background:var(--dark); color:#fff; margin:0; overflow:hidden;
+               height:100vh; height:100dvh; display:flex; flex-direction:column; touch-action:manipulation; }
+        .overlay { position:fixed; inset:0; background:rgba(0,0,0,.95); display:flex; z-index:1000; padding:16px; overflow-y:auto; }
+        .modal { margin:auto; background:#2d3436; padding:clamp(18px,5vw,30px); border-radius:25px; width:100%; max-width:400px;
+                 text-align:center; border:2px solid #444; box-shadow:0 20px 60px rgba(0,0,0,.8); }
+        input { width:100%; padding:14px; margin:10px 0; border-radius:12px; border:2px solid #485460; background:#1e272e; color:#fff; font-size:16px; }
+        .btn { width:100%; padding:14px; border-radius:12px; border:none; font-weight:800; cursor:pointer; margin-top:10px; transition:.3s; text-transform:uppercase; letter-spacing:1px; }
+        .btn-primary { background:var(--red); color:#fff; box-shadow:0 4px 0 #b33939; }
+        .btn-primary:active { transform:translateY(3px); box-shadow:none; }
+        .btn-secondary { background:#485460; color:#fff; }
+        .btn-uno { background:linear-gradient(45deg,#f0932b,#eb2f06); color:#fff; border:3px solid #fff; border-radius:50%;
+                   width:clamp(62px,16vmin,80px); height:clamp(62px,16vmin,80px); font-size:clamp(12px,3vmin,14px); font-weight:800;
+                   position:absolute; right:12px; bottom:12px; display:none; animation:pulse 1s infinite; box-shadow:0 0 20px rgba(235,47,6,.6); z-index:20; }
 
-        /* Overlays */
-        .overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
-            display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
-        }
-        .modal {
-            background: #2d3436; padding: 30px; border-radius: 25px; width: 100%; max-width: 400px;
-            text-align: center; border: 2px solid #444; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-        }
+        /* Cards scale from --cw (card width) */
+        .card { width:var(--cw); height:calc(var(--cw)*1.56); flex:0 0 auto; border-radius:calc(var(--cw)*.125);
+                border:max(3px,calc(var(--cw)*.05)) solid var(--card-border); display:flex; justify-content:center; align-items:center;
+                font-size:calc(var(--cw)*.3); font-weight:900; position:relative; overflow:hidden;
+                box-shadow:0 8px 15px rgba(0,0,0,.4); cursor:pointer; user-select:none; }
+        .card::before { content:''; position:absolute; width:120%; height:70%; background:rgba(255,255,255,.2); border-radius:50%; transform:rotate(-45deg); z-index:1; }
+        .card-val { z-index:2; text-shadow:2px 2px 4px rgba(0,0,0,.3); display:flex; align-items:center; justify-content:center; flex-direction:column; }
+        .corner { position:absolute; font-size:calc(var(--cw)*.175); font-weight:900; z-index:2; padding:calc(var(--cw)*.04); line-height:1; display:flex; align-items:center; justify-content:center; }
+        .top-left { top:0; left:0; }
+        .bottom-right { bottom:0; right:0; transform:rotate(180deg); }
+        .card-val svg { width:calc(var(--cw)*.6); height:auto; display:block; }
+        .corner svg { width:calc(var(--cw)*.19); height:auto; display:block; }
+        .red { background:var(--red); } .yellow { background:var(--yellow); } .green { background:var(--green); } .blue { background:var(--blue); }
+        .special { background:#111; border-color:#fff; }
+        .plus-label { font-size:calc(var(--cw)*.19); font-weight:900; margin-top:-2px; z-index:2; }
+        .wild-label { font-size:calc(var(--cw)*.125); font-weight:900; letter-spacing:1.5px; margin-top:2px; }
 
-        /* UI Elements */
-        input { 
-            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; 
-            border: 2px solid #485460; background: #1e272e; color: white; font-size: 1rem;
-        }
-        .btn {
-            width: 100%; padding: 15px; border-radius: 12px; border: none; 
-            font-weight: 800; cursor: pointer; margin-top: 10px; transition: 0.3s;
-            text-transform: uppercase; letter-spacing: 1px;
-        }
-        .btn-primary { background: var(--red); color: white; box-shadow: 0 4px 0 #b33939; }
-        .btn-primary:active { transform: translateY(3px); box-shadow: none; }
-        .btn-secondary { background: #485460; color: white; }
-        
-        /* UNO Button Style */
-        .btn-uno { 
-            background: linear-gradient(45deg, #f0932b, #eb2f06); 
-            color: white; border: 3px solid white; width: 80px; height: 80px; 
-            border-radius: 50%; font-size: 14px; position: absolute; right: 20px; bottom: 220px;
-            display: none; animation: pulse 1s infinite; box-shadow: 0 0 20px rgba(235, 47, 6, 0.6);
-        }
-
-        /* Real UNO Card Design */
-        .card {
-            width: 80px; height: 125px; border-radius: 10px; border: 4px solid var(--card-border);
-            display: flex; justify-content: center; align-items: center;
-            font-size: 24px; font-weight: 900; position: relative; overflow: hidden;
-            box-shadow: 0 8px 15px rgba(0,0,0,0.4); cursor: pointer; user-select: none;
-        }
-        .card::before { 
-            content: ''; position: absolute; width: 120%; height: 70%;
-            background: rgba(255,255,255,0.2); border-radius: 50%;
-            transform: rotate(-45deg); z-index: 1;
-        }
-        .card-val { z-index: 2; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        .corner { position: absolute; font-size: 12px; z-index: 2; padding: 4px; }
-        .top-left { top: 0; left: 0; }
-        .bottom-right { bottom: 0; right: 0; transform: rotate(180deg); }
-
-        .red { background: var(--red); }
-        .yellow { background: var(--yellow); }
-        .green { background: var(--green); }
-        .blue { background: var(--blue); }
-        .special { background: #111; border-color: #fff; }
+        #draw-pile { display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg,#eb2f06,#111); }
+        #draw-pile .draw-oval { position:absolute; width:130%; height:65%; background:#111; border-radius:50%; transform:rotate(-20deg); z-index:1; }
+        #draw-pile .draw-logo { z-index:2; color:var(--yellow); font-weight:900; font-size:calc(var(--cw)*.19); letter-spacing:1px; text-shadow:1px 1px 2px #000; }
+        #deck-count { position:absolute; bottom:-8px; right:-8px; background:var(--yellow); color:#000; font-size:11px; font-weight:900; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; z-index:5; }
+        #direction-indicator { display:inline-block; margin-left:8px; font-size:1.1rem; }
+        .dir-reverse { color:var(--red); }
 
         /* Layout */
-        #game-ui { display: none; height: 100%; flex-direction: column; background: radial-gradient(circle, #2c3e50, #000); }
-        .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); }
-        .play-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; position: relative; }
-        
-        .penalty-badge {
-            background: #ff3f34; padding: 5px 15px; border-radius: 20px; 
-            font-weight: bold; animation: pulse 1s infinite;
+        #game-ui { display:none; flex:1; min-height:0; width:100%; flex-direction:column; background:radial-gradient(circle,#2c3e50,#000); }
+        .header { padding:10px 14px; padding-top:max(10px,env(safe-area-inset-top)); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(0,0,0,.5); }
+        .play-area { --cw:clamp(56px,min(24vw,20vh),120px); flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,3vh,30px); position:relative; }
+        .piles { display:flex; gap:clamp(22px,8vw,40px); align-items:center; }
+        .penalty-badge { background:#ff3f34; padding:5px 15px; border-radius:20px; font-weight:bold; animation:pulse 1s infinite; }
+
+        .hand-container { --cw:clamp(48px,min(18vw,15vh),96px); width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; padding-bottom:env(safe-area-inset-bottom); }
+        .my-hand { display:flex; width:max-content; margin:0 auto; padding:34px 16px 14px; }
+        .my-hand .card { transition:transform .3s cubic-bezier(.175,.885,.32,1.275); }
+        .my-hand .card:not(:first-child) { margin-left:calc(-1*var(--overlap,40px)); }
+        .my-hand .card:active { transform:translateY(-14px); }
+        @media (hover:hover) { .my-hand .card:hover { transform:translateY(-30px) scale(1.08); z-index:100; } }
+
+        #game-notification { position:fixed; top:max(12px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); max-width:92vw; text-align:center;
+                             background:var(--yellow); color:#000; padding:10px 24px; border-radius:30px; font-size:clamp(.85rem,3.6vw,1rem); font-weight:900; z-index:2000; display:none; box-shadow:0 5px 15px rgba(0,0,0,.5); }
+        .rank-table { width:100%; border-collapse:collapse; margin:15px 0; }
+        .rank-table td { padding:10px; border-bottom:1px solid #444; }
+        #color-picker { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:500; gap:14px; background:rgba(0,0,0,.9); padding:16px; border-radius:50px; border:2px solid #444; }
+        .color-dot { width:clamp(40px,12vw,52px); height:clamp(40px,12vw,52px); border-radius:50%; border:3px solid #fff; cursor:pointer; }
+        .chips { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin:8px 0; }
+        .chip { flex:1 1 auto; min-width:46px; padding:10px 0; border-radius:10px; border:2px solid #485460; background:#1e272e; color:#fff; font-weight:800; font-size:1rem; cursor:pointer; }
+        .chip.active { background:var(--red); border-color:#fff; }
+        .chips input { width:100px; margin:0; padding:9px; text-align:center; }
+        @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+
+        @media (max-height:480px) {
+            .header { padding:6px 12px; }
+            #turn-indicator { font-size:1rem !important; }
+            .modal { padding:16px; }
         }
-
-        .hand-container { 
-            height: 200px; display: flex; align-items: center; justify-content: center;
-            padding: 20px; overflow-x: auto; width: 100%;
-        }
-        .my-hand { display: flex; padding: 20px; }
-        .my-hand .card { margin-left: -40px; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .my-hand .card:hover { transform: translateY(-40px) scale(1.1); z-index: 100; margin-right: 20px; }
-
-        /* Global Notification */
-        #game-notification {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--yellow); color: black; padding: 10px 30px; border-radius: 50px;
-            font-weight: 900; z-index: 2000; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
-        }
-
-        /* Ranking Table */
-        .rank-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-        .rank-table td { padding: 10px; border-bottom: 1px solid #444; }
-        
-        #color-picker { display: none; gap: 15px; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 50px; }
-        .color-dot { width: 45px; height: 45px; border-radius: 50%; border: 3px solid white; cursor: pointer; }
-
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
     </style>
 </head>
 <body>
@@ -115,7 +88,7 @@
         <div class="modal">
             <h1 style="color: var(--red); font-size: 3rem; margin: 0;">UNO</h1>
             <h3 style="margin-bottom: 20px; letter-spacing: 5px;">PRO</h3>
-            <input type="text" id="userName" placeholder="Enter Nickname">
+            <input type="text" id="userName" placeholder="Enter Nickname" maxlength="14">
             <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
             <div style="margin: 15px 0; color: #777; font-weight: bold;">OR</div>
             <input type="number" id="joinCode" placeholder="4-Digit Code">
@@ -128,6 +101,17 @@
             <h2 style="margin:0">Room Code</h2>
             <h1 id="display-code" style="color:var(--yellow); font-size: 3rem; margin: 10px 0;">----</h1>
             <div id="player-list" style="margin: 20px 0; text-align: left; max-height: 150px; overflow-y: auto;"></div>
+            <div id="card-setup" style="display:none;">
+                <div style="font-weight:700;">Cards per player</div>
+                <div class="chips">
+                    <button class="chip" data-n="5" onclick="setStartCards(5)">5</button>
+                    <button class="chip" data-n="7" onclick="setStartCards(7)">7</button>
+                    <button class="chip" data-n="10" onclick="setStartCards(10)">10</button>
+                    <button class="chip" data-n="15" onclick="setStartCards(15)">15</button>
+                    <input type="number" id="customCards" min="1" max="30" placeholder="Custom" oninput="setStartCards(this.value)">
+                </div>
+            </div>
+            <p id="cards-info" style="color:var(--yellow); font-weight:800; margin:8px 0;">Cards per player: 7</p>
             <p id="waiting-msg">Waiting for host to start...</p>
             <button id="start-btn" class="btn btn-primary" style="display:none;" onclick="handleStartGame()">START GAME</button>
         </div>
@@ -136,8 +120,10 @@
     <div id="score-overlay" class="overlay" style="display:none;">
         <div class="modal">
             <h1 id="win-status" style="color:var(--green)">MATCH OVER!</h1>
-            <h3 id="winner-announcement" style="color:white; margin-bottom: 20px;"></h3>
+            <h3 id="winner-announcement" style="color:white; margin-bottom: 6px;"></h3>
+            <div id="match-label" style="opacity:.7; font-size:.85rem; letter-spacing:1px; text-transform:uppercase;"></div>
             <table class="rank-table" id="rank-list"></table>
+            <p id="replay-wait" style="display:none; color:var(--yellow); font-weight:700;">Waiting for host to start the next match...</p>
             <button id="host-replay-btn" class="btn btn-primary" style="display:none;" onclick="handleStartGame()">Play Again</button>
             <button class="btn btn-secondary" onclick="location.reload()">Exit to Lobby</button>
         </div>
@@ -146,7 +132,7 @@
     <div id="game-ui">
         <div class="header">
             <div>
-                <div id="turn-indicator" style="font-size: 1.2rem; font-weight: 800;">Turn: --</div>
+                <div id="turn-indicator" style="font-size: 1.2rem; font-weight: 800;"><span id="turn-text">Turn: --</span><span id="direction-indicator">&#8635;</span></div>
                 <div id="current-color-text" style="font-size: 0.8rem; text-transform: uppercase;">Color: --</div>
             </div>
             <div id="room-info" style="text-align: right; opacity: 0.7;">Code: ----</div>
@@ -155,9 +141,11 @@
         <div class="play-area">
             <div id="penalty-notif" class="penalty-badge" style="display:none;">STACKED: +0</div>
             
-            <div style="display: flex; gap: 40px; align-items: center;">
-                <div class="card special" onclick="drawCard()" style="border-style: dashed;">
-                    <div class="card-val" style="font-size: 14px;">DRAW</div>
+            <div class="piles">
+                <div class="card" id="draw-pile" onclick="drawCard()">
+                    <div class="draw-oval"></div>
+                    <div class="draw-logo">UNO</div>
+                    <div id="deck-count">0</div>
                 </div>
                 <div id="discard-pile"></div>
             </div>
@@ -179,7 +167,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, update, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
 
         // Updated Firebase configuration
         const firebaseConfig = {
@@ -200,6 +188,19 @@
         let myName = "", roomCode = "", isHost = false, gameState = null;
         let pendingWildIndex = null;
         let hasShoutedUno = false;
+        let dbErrorShown = false;
+
+        // Any Firebase write/read failure lands here (e.g. expired security rules)
+        function dbError(e) {
+            console.error('Firebase error:', e);
+            if(dbErrorShown) return;
+            dbErrorShown = true;
+            const denied = /permission[_ ]denied/i.test((e && (e.code || e.message)) || '');
+            alert(denied
+                ? "Firebase is blocking this action (PERMISSION_DENIED).\nUpdate/publish the Realtime Database Rules in the Firebase console - they have probably expired."
+                : "Connection problem: " + ((e && e.message) || e));
+        }
+        const upd = (data) => update(ref(db, 'rooms/' + roomCode), data).catch(dbError);
 
         // --- ROOM MANAGEMENT ---
         window.createRoom = function() {
@@ -211,30 +212,34 @@
             const initData = {
                 code: roomCode, host: myId, status: 'lobby',
                 players: [{ id: myId, name: myName, cards: [], score: 0 }],
-                turn: 0, direction: 1, currentColor: '',
-                penalty: 0, discardPile: [{color: 'special', value: '🎨'}],
+                turn: 0, direction: 1, currentColor: '', round: 0,
+                penalty: 0, startCards: 7, discardPile: [{color: 'special', value: '🎨'}],
                 lastEvent: ""
             };
-            set(ref(db, 'rooms/' + roomCode), initData);
+            set(ref(db, 'rooms/' + roomCode), initData).catch(dbError);
             initListeners();
         };
 
-        window.joinRoom = function() {
-            myName = document.getElementById('userName').value;
-            roomCode = document.getElementById('joinCode').value;
+        window.joinRoom = async function() {
+            myName = document.getElementById('userName').value.trim();
+            roomCode = document.getElementById('joinCode').value.trim();
             if(!myName || !roomCode) return alert("Missing details!");
-
-            onValue(ref(db, 'rooms/' + roomCode), (snap) => {
+            try {
+                const snap = await get(ref(db, 'rooms/' + roomCode));
+                if(!snap.exists()) return alert("Room not found!");
                 const data = snap.val();
-                if(!data) return alert("Room not found!");
-                const playerExists = data.players.find(p => p.id === myId);
-                if(!playerExists && data.status === 'lobby') {
-                    const updated = [...data.players, { id: myId, name: myName, cards: [], score: 0 }];
-                    update(ref(db, 'rooms/' + roomCode), { players: updated });
+                const already = (data.players || []).some(p => p.id === myId);
+                if(!already && data.status !== 'lobby') return alert("Game already in progress!");
+                if(!already) {
+                    await runTransaction(ref(db, 'rooms/' + roomCode + '/players'), (players) => {
+                        if(!players) return players;
+                        if(players.some(p => p.id === myId)) return players;
+                        return [...players, { id: myId, name: myName, cards: [], score: 0 }];
+                    });
                 }
-                if(data.host === myId) isHost = true;
-            }, { onlyOnce: true });
-            initListeners();
+                isHost = data.host === myId;
+                initListeners();
+            } catch(e) { alert("Could not connect: " + e.message); }
         };
 
         function initListeners() {
@@ -257,7 +262,7 @@
                 }
 
                 refreshUI();
-            });
+            }, dbError);
         }
 
         function showUINotif(msg) {
@@ -268,7 +273,20 @@
         }
 
         // --- GAME LOGIC ---
+        window.setStartCards = function(n) {
+            n = parseInt(n, 10);
+            if(!isHost || !(n >= 1 && n <= 30)) return;
+            upd({ startCards: n });
+        };
+
         window.handleStartGame = function() {
+            if(!isHost) return;
+            hasShoutedUno = false;
+            document.getElementById('color-picker').style.display = 'none';
+            const perPlayer = gameState.startCards || 7;
+            if(perPlayer * gameState.players.length > 100) {
+                return alert(`Too many cards! Max ${Math.floor(100 / gameState.players.length)} per player for ${gameState.players.length} players.`);
+            }
             let deck = [];
             const colors = ['red', 'yellow', 'green', 'blue'];
             const vals = ['0','1','2','3','4','5','6','7','8','9','Skip','Rev','+2'];
@@ -285,12 +303,14 @@
 
             // Keep scores from current players
             const updatedPlayers = gameState.players.map(p => ({
-                ...p, cards: deck.splice(0, 7)
+                ...p, cards: deck.splice(0, perPlayer)
             }));
 
             const firstCard = deck.pop();
-            update(ref(db, 'rooms/' + roomCode), {
+            upd({
                 status: 'playing',
+                round: (gameState.round || 0) + 1,
+                lastWinner: null,
                 players: updatedPlayers,
                 deck: deck,
                 discardPile: [firstCard],
@@ -304,8 +324,14 @@
 
         function refreshUI() {
             if(gameState.status === 'lobby') {
-                document.getElementById('player-list').innerHTML = gameState.players.map(p => `<div>🔥 ${p.name}</div>`).join('');
+                document.getElementById('player-list').innerHTML = gameState.players.map(p => `<div>🔥 ${esc(p.name)}</div>`).join('');
                 if(isHost) document.getElementById('start-btn').style.display = 'block';
+                const n = gameState.startCards || 7;
+                document.getElementById('cards-info').innerText = `Cards per player: ${n}`;
+                document.getElementById('card-setup').style.display = isHost ? 'block' : 'none';
+                document.querySelectorAll('#card-setup .chip').forEach(b => b.classList.toggle('active', +b.dataset.n === n));
+                const ci = document.getElementById('customCards');
+                if(document.activeElement !== ci) ci.value = [5,7,10,15].includes(n) ? '' : n;
             }
 
             if(gameState.status === 'playing') {
@@ -322,17 +348,24 @@
 
         function renderGame() {
             const me = gameState.players.find(p => p.id === myId);
+            if(!me) { showUINotif('Game already in progress'); return; }
             const activePlayer = gameState.players[gameState.turn];
             
-            document.getElementById('turn-indicator').innerText = (activePlayer.id === myId) ? "YOUR TURN" : `${activePlayer.name}'s Turn`;
+            document.getElementById('turn-text').innerText = (activePlayer.id === myId) ? "YOUR TURN" : `${activePlayer.name}'s Turn`;
             document.getElementById('turn-indicator').style.color = (activePlayer.id === myId) ? 'var(--green)' : 'white';
-            document.getElementById('room-info').innerText = "Code: " + roomCode;
+            document.getElementById('room-info').innerText = "Code: " + roomCode + " · v2";
             document.getElementById('current-color-text').innerText = "Color: " + gameState.currentColor;
             document.getElementById('current-color-text').style.color = `var(--${gameState.currentColor})`;
 
+            const dirEl = document.getElementById('direction-indicator');
+            dirEl.innerHTML = gameState.direction === 1 ? '&#8635;' : '&#8634;';
+            dirEl.className = gameState.direction === 1 ? '' : 'dir-reverse';
+
+            document.getElementById('deck-count').innerText = (gameState.deck || []).length;
+
             // UNO Button visibility
             const unoBtn = document.getElementById('uno-btn');
-            if(me.cards.length === 1 && !hasShoutedUno) {
+            if((me.cards || []).length === 1 && !hasShoutedUno) {
                 unoBtn.style.display = 'block';
             } else {
                 unoBtn.style.display = 'none';
@@ -352,24 +385,93 @@
                 value: topCard.value
             }, false);
 
-            document.getElementById('my-hand').innerHTML = me.cards.map((c, i) => 
+            document.getElementById('my-hand').innerHTML = (me.cards || []).map((c, i) => 
                 createCardHTML(c, activePlayer.id === myId, i)
             ).join('');
+            fitHand();
+        }
+
+        function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+        // Overlap cards so the whole hand fits the screen width (scrolls only if still too wide)
+        function fitHand() {
+            const hand = document.getElementById('my-hand'), n = hand.children.length;
+            if(!n) return;
+            const cw = hand.children[0].offsetWidth, box = hand.parentElement.clientWidth - 32;
+            let visible = n > 1 ? (box - cw) / (n - 1) : cw;
+            visible = Math.max(cw * 0.3, Math.min(cw * 0.85, visible));
+            hand.style.setProperty('--overlap', (cw - visible) + 'px');
+        }
+        window.addEventListener('resize', () => { if(gameState && gameState.status === 'playing') fitHand(); });
+
+        // --- CARD ICONS (real UNO-style artwork) ---
+        function iconSkip(size) {
+            return `<svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="white" stroke-width="13"/>
+                <line x1="24" y1="24" x2="76" y2="76" stroke="white" stroke-width="13" stroke-linecap="round"/>
+            </svg>`;
+        }
+        function iconReverse(width, height) {
+            return `<svg viewBox="0 0 100 130">
+                <path d="M15 35 H70 M70 35 L52 18 M70 35 L52 52" stroke="white" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M85 95 H30 M30 95 L48 112 M30 95 L48 78" stroke="white" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`;
+        }
+        function iconDrawTwo(size) {
+            return `<svg viewBox="0 0 100 100">
+                <rect x="18" y="14" width="46" height="60" rx="8" fill="white" opacity="0.85" transform="rotate(-10 41 44)"/>
+                <rect x="34" y="24" width="46" height="60" rx="8" fill="white" transform="rotate(10 57 54)"/>
+            </svg>`;
+        }
+        function iconBlocks(size) {
+            return `<svg viewBox="0 0 100 100">
+                <rect x="10" y="14" width="38" height="48" rx="7" fill="#0984e3" transform="rotate(-12 29 38)"/>
+                <rect x="48" y="9" width="38" height="48" rx="7" fill="#f1c40f" transform="rotate(10 67 33)"/>
+                <rect x="17" y="46" width="38" height="48" rx="7" fill="#2ecc71" transform="rotate(8 36 70)"/>
+                <rect x="50" y="44" width="38" height="48" rx="7" fill="#eb2f06" transform="rotate(-8 69 68)"/>
+            </svg>`;
+        }
+        function iconWildPie(size) {
+            return `<svg viewBox="0 0 100 100">
+                <path d="M50 50 L50 5 A45 45 0 0 1 95 50 Z" fill="#eb2f06"/>
+                <path d="M50 50 L95 50 A45 45 0 0 1 50 95 Z" fill="#f1c40f"/>
+                <path d="M50 50 L50 95 A45 45 0 0 1 5 50 Z" fill="#2ecc71"/>
+                <path d="M50 50 L5 50 A45 45 0 0 1 50 5 Z" fill="#0984e3"/>
+            </svg>`;
+        }
+
+        function getCornerContent(card) {
+            if(card.value === 'Skip') return iconSkip(15);
+            if(card.value === 'Rev') return iconReverse(15, 19);
+            if(card.value === '🎨') return iconWildPie(15);
+            return card.value;
+        }
+        function getCenterContent(card) {
+            if(card.value === 'Skip') return iconSkip(56);
+            if(card.value === 'Rev') return iconReverse(52, 68);
+            if(card.value === '+2') return iconDrawTwo(48) + `<div class="plus-label">+2</div>`;
+            if(card.value === '+4') return iconBlocks(52) + `<div class="plus-label">+4</div>`;
+            if(card.value === '🎨') return iconWildPie(46) + `<div class="wild-label">WILD</div>`;
+            return card.value;
         }
 
         function createCardHTML(card, isClickable, index) {
             return `
                 <div class="card ${card.color}" ${isClickable ? `onclick="playCard(${index})"` : ''}>
-                    <div class="corner top-left">${card.value}</div>
-                    <div class="card-val">${card.value}</div>
-                    <div class="corner bottom-right">${card.value}</div>
+                    <div class="corner top-left">${getCornerContent(card)}</div>
+                    <div class="card-val">${getCenterContent(card)}</div>
+                    <div class="corner bottom-right">${getCornerContent(card)}</div>
                 </div>
             `;
         }
 
         window.playCard = function(index) {
+            if(!gameState || gameState.status !== 'playing') return;
+            if(gameState.players[gameState.turn].id !== myId) return;
             const meIdx = gameState.players.findIndex(p => p.id === myId);
-            const card = gameState.players[meIdx].cards[index];
+            if(meIdx < 0) return;
+            const card = (gameState.players[meIdx].cards || [])[index];
+            if(!card) return;
             const topCard = gameState.discardPile[gameState.discardPile.length - 1];
 
             if(gameState.penalty > 0) {
@@ -395,119 +497,206 @@
             processMove(pendingWildIndex, color);
         };
 
+        // Deep copy of players; Firebase drops empty arrays so cards may be undefined
+        function clonePlayers() {
+            return gameState.players.map(p => ({ ...p, score: p.score || 0, cards: [...(p.cards || [])] }));
+        }
+
         function processMove(cardIdx, newColor) {
-            const players = [...gameState.players];
+            const players = clonePlayers();
+            const discard = [...gameState.discardPile];
             const meIdx = players.findIndex(p => p.id === myId);
             const card = players[meIdx].cards.splice(cardIdx, 1)[0];
+            if(!card) return;
             
             // Reset UNO shout flag if playing a card (unless it's the winning card)
             if(players[meIdx].cards.length > 1) hasShoutedUno = false;
 
-            gameState.discardPile.push(card);
+            discard.push(card);
             
             let nextPenalty = gameState.penalty;
             if(card.value === '+2') nextPenalty += 2;
             if(card.value === '+4') nextPenalty += 4;
 
-            let nextTurn = (gameState.turn + gameState.direction + players.length) % players.length;
+            // Direction must be updated BEFORE computing the next turn,
+            // otherwise Reverse would hand the turn to the wrong player.
+            let direction = gameState.direction;
+            let steps = 1;
+            let eventMsg = "";
 
-            if(card.value === 'Rev') gameState.direction *= -1;
-            if(card.value === 'Skip' && nextPenalty === 0) {
-                nextTurn = (nextTurn + gameState.direction + players.length) % players.length;
+            if(card.value === 'Rev') {
+                direction *= -1;
+                if(players.length === 2) {
+                    // With only 2 players, Reverse acts exactly like Skip.
+                    steps = 2;
+                    eventMsg = `🔄 ${players[meIdx].name} played Reverse — acts as Skip (2 players)!`;
+                } else {
+                    eventMsg = `🔄 Direction reversed!`;
+                }
             }
+            if(card.value === 'Skip') {
+                steps = 2;
+            }
+
+            let nextTurn = (((gameState.turn + direction * steps) % players.length) + players.length) % players.length;
+
+            if(card.value === 'Skip') {
+                const skippedIdx = (((gameState.turn + direction) % players.length) + players.length) % players.length;
+                eventMsg = `⛔ ${players[skippedIdx].name}'s turn was skipped!`;
+            }
+            if(card.value === '+2') eventMsg = `+2! ${players[nextTurn].name} must draw or stack.`;
+            if(card.value === '+4') eventMsg = `+4! ${players[nextTurn].name} must draw or stack.`;
 
             // Check Win
             if(players[meIdx].cards.length === 0) {
-                players[meIdx].score += 1;
-                update(ref(db, 'rooms/' + roomCode), { 
+                players[meIdx].score = (players[meIdx].score || 0) + 1;
+                upd({ 
                     status: 'ended', 
                     players: players, 
+                    lastWinner: myId,
+                    discardPile: discard,
                     lastEvent: `🏆 ${players[meIdx].name} WON THE MATCH!` 
                 });
                 return;
             }
 
-            update(ref(db, 'rooms/' + roomCode), {
+            upd({
                 players: players,
                 turn: nextTurn,
-                direction: gameState.direction,
-                discardPile: gameState.discardPile,
+                direction: direction,
+                discardPile: discard,
                 currentColor: newColor,
                 penalty: nextPenalty,
-                lastEvent: "" // Clear event after move
+                lastEvent: eventMsg
             });
         }
 
         window.shoutUno = function() {
             hasShoutedUno = true;
-            update(ref(db, 'rooms/' + roomCode), { 
+            upd({ 
                 lastEvent: `🔔 UNO! ${myName} has only 1 card!` 
             });
             document.getElementById('uno-btn').style.display = 'none';
         };
 
         window.drawCard = function() {
+            if(!gameState || gameState.status !== 'playing') return;
             if(gameState.players[gameState.turn].id !== myId) return;
-            const players = [...gameState.players];
+            const players = clonePlayers();
             const meIdx = players.findIndex(p => p.id === myId);
-            
-            if(gameState.penalty > 0) {
-                for(let i=0; i < gameState.penalty; i++) {
-                    if(gameState.deck.length > 0) players[meIdx].cards.push(gameState.deck.pop());
+            if(meIdx < 0) return;
+            let deck = [...(gameState.deck || [])];
+            let discard = [...gameState.discardPile];
+
+            // Deck can be empty (Firebase drops empty arrays) -> reshuffle discard pile
+            const takeCard = () => {
+                if(deck.length === 0 && discard.length > 1) {
+                    const top = discard.pop();
+                    deck = discard.sort(() => Math.random() - 0.5);
+                    discard = [top];
                 }
-                gameState.penalty = 0;
-            } else {
-                if(gameState.deck.length > 0) players[meIdx].cards.push(gameState.deck.pop());
+                return deck.pop();
+            };
+
+            const count = gameState.penalty > 0 ? gameState.penalty : 1;
+            for(let i = 0; i < count; i++) {
+                const c = takeCard();
+                if(c) players[meIdx].cards.push(c);
             }
 
-            hasShoutedUno = false; // Reset if you draw
+            hasShoutedUno = false;
             const nextTurn = (gameState.turn + gameState.direction + players.length) % players.length;
-            update(ref(db, 'rooms/' + roomCode), {
+            upd({
                 players: players,
                 turn: nextTurn,
                 penalty: 0,
-                deck: gameState.deck,
+                deck: deck,
+                discardPile: discard,
                 lastEvent: ""
             });
         }
 
         function showRanking() {
             document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('color-picker').style.display = 'none';
+            document.getElementById('waiting-overlay').style.display = 'none';
             document.getElementById('score-overlay').style.display = 'flex';
-            
-            const sorted = [...gameState.players].sort((a,b) => b.score - a.score);
-            const winner = sorted[0];
-            
-            document.getElementById('winner-announcement').innerText = `${winner.name} is currently leading!`;
-            
-            document.getElementById('rank-list').innerHTML = sorted.map((p, i) => `
-                <tr>
-                    <td>#${i+1}</td>
-                    <td>${p.name}</td>
-                    <td style="color:var(--yellow)">${p.score} Wins</td>
-                </tr>
-            `).join('');
 
-            if(isHost) {
-                document.getElementById('host-replay-btn').style.display = 'block';
-            }
+            const players = gameState.players;
+            const round = gameState.round || 1;
+            const winner = players.find(p => p.id === gameState.lastWinner)
+                        || players.find(p => (p.cards || []).length === 0)
+                        || players[0];
+            const iWon = winner.id === myId;
+
+            const status = document.getElementById('win-status');
+            status.innerText = iWon ? 'YOU WON! \uD83C\uDFC6' : 'MATCH OVER!';
+            status.style.color = iWon ? 'var(--green)' : 'var(--yellow)';
+            document.getElementById('winner-announcement').innerText = `\uD83C\uDFC6 ${winner.name} won this match`;
+            document.getElementById('match-label').innerText = `Match ${round} \u00B7 Scoreboard`;
+
+            // Rank by total wins, then fewest cards left this match
+            const sorted = [...players].sort((a, b) =>
+                (b.score || 0) - (a.score || 0) || (a.cards || []).length - (b.cards || []).length);
+
+            document.getElementById('rank-list').innerHTML =
+                `<tr style="opacity:.6; font-size:.75rem; text-transform:uppercase;">
+                    <td></td><td style="text-align:left">Player</td><td>Cards left</td><td>Total wins</td>
+                 </tr>` +
+                sorted.map((p, i) => `
+                <tr style="${p.id === winner.id ? 'background:rgba(46,204,113,.15);' : ''}">
+                    <td>#${i + 1}</td>
+                    <td style="text-align:left">${esc(p.name)}${p.id === myId ? ' (you)' : ''}${p.id === winner.id ? ' \uD83C\uDFC6' : ''}</td>
+                    <td>${(p.cards || []).length}</td>
+                    <td style="color:var(--yellow); font-weight:800">${p.score || 0}</td>
+                </tr>`).join('');
+
+            const replayBtn = document.getElementById('host-replay-btn');
+            replayBtn.style.display = isHost ? 'block' : 'none';
+            replayBtn.innerText = `Play Again (Match ${round + 1})`;
+            document.getElementById('replay-wait').style.display = isHost ? 'none' : 'block';
         }
 
+        // Uses canvas-confetti if the CDN loaded; otherwise a tiny built-in fallback
         function triggerConfetti() {
-            const duration = 4 * 1000;
-            const end = Date.now() + duration;
+            const colors = ['#eb2f06', '#f1c40f', '#2ecc71', '#0984e3'];
+            const end = Date.now() + 4000;
+            if(typeof window.confetti === 'function') {
+                (function frame() {
+                    window.confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors });
+                    window.confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors });
+                    if(Date.now() < end) requestAnimationFrame(frame);
+                })();
+                return;
+            }
+            fallbackConfetti(colors, end);
+        }
 
-            (function frame() {
-                confetti({ 
-                    particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, 
-                    colors: ['#eb2f06', '#f1c40f', '#2ecc71', '#0984e3'] 
+        function fallbackConfetti(colors, end) {
+            const cv = document.createElement('canvas');
+            cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3000';
+            cv.width = innerWidth; cv.height = innerHeight;
+            document.body.appendChild(cv);
+            const ctx = cv.getContext('2d'), bits = [];
+            const spawn = () => {
+                for(let i = 0; i < 6; i++) {
+                    const left = i % 2 === 0;
+                    bits.push({ x: left ? 0 : cv.width, y: cv.height * 0.7,
+                        vx: (left ? 1 : -1) * (3 + Math.random() * 7), vy: -(8 + Math.random() * 10),
+                        s: 5 + Math.random() * 6, r: Math.random() * 6, c: colors[(Math.random() * 4) | 0] });
+                }
+            };
+            (function tick() {
+                if(Date.now() < end) spawn();
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                bits.forEach(b => {
+                    b.x += b.vx; b.y += b.vy; b.vy += 0.35; b.r += 0.2;
+                    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+                    ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6); ctx.restore();
                 });
-                confetti({ 
-                    particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, 
-                    colors: ['#eb2f06', '#f1c40f', '#2ecc71', '#0984e3'] 
-                });
-                if (Date.now() < end) requestAnimationFrame(frame);
-            }());
+                for(let i = bits.length - 1; i >= 0; i--) if(bits[i].y > cv.height + 20) bits.splice(i, 1);
+                if(Date.now() < end || bits.length) requestAnimationFrame(tick); else cv.remove();
+            })();
         }
 
     </script>
