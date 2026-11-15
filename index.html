@@ -73,6 +73,58 @@
         .chips input { width:100px; margin:0; padding:9px; text-align:center; }
         @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
 
+
+        /* ===== Rejoin box ===== */
+        #rejoin-box { display:none; background:rgba(46,204,113,.12); border:2px solid var(--green); border-radius:16px; padding:12px; margin-bottom:16px; }
+        #rejoin-box .btn { margin-top:8px; }
+
+        /* ===== In-game chat ===== */
+        #chat-fab { position:fixed; left:6px; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; border:2px solid #fff;
+                    background:linear-gradient(45deg,#0984e3,#6c5ce7); color:#fff; font-size:22px; display:none; align-items:center; justify-content:center;
+                    z-index:1500; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.5); padding:0; }
+        .chat-badge { position:absolute; top:-6px; right:-6px; background:var(--red); color:#fff; border:2px solid #fff; border-radius:12px; min-width:22px; height:22px;
+                      font-size:11px; font-weight:900; display:none; align-items:center; justify-content:center; padding:0 4px; }
+        #chat-toasts { position:fixed; top:calc(max(12px,env(safe-area-inset-top)) + 54px); left:50%; transform:translateX(-50%); width:min(92vw,360px);
+                       display:flex; flex-direction:column; gap:8px; z-index:2100; pointer-events:none; }
+        .chat-toast { pointer-events:auto; display:flex; gap:10px; align-items:center; background:rgba(45,52,54,.97); border:1px solid #636e72; border-left:4px solid var(--blue);
+                      border-radius:14px; padding:10px 14px; box-shadow:0 8px 20px rgba(0,0,0,.55); animation:toastIn .3s ease; cursor:pointer; }
+        .chat-toast.out { opacity:0; transform:translateY(-10px); transition:.3s; }
+        .toast-name { color:var(--yellow); font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+        .toast-text { font-size:.92rem; word-break:break-word; }
+        .toast-gif { width:42px; height:42px; flex:0 0 auto; }
+        @keyframes toastIn { from{opacity:0; transform:translateY(-12px)} to{opacity:1; transform:none} }
+
+        #chat-panel { position:fixed; left:8px; bottom:max(8px,env(safe-area-inset-bottom)); width:min(380px,calc(100vw - 16px)); height:min(72vh,72dvh,540px);
+                      display:none; flex-direction:column; background:#2d3436; border:2px solid #444; border-radius:20px; z-index:1900; box-shadow:0 20px 60px rgba(0,0,0,.8); overflow:hidden; }
+        .chat-head { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(0,0,0,.35); font-weight:800; letter-spacing:1px; }
+        .chat-close { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; padding:0 4px; }
+        #chat-list { flex:1; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; -webkit-overflow-scrolling:touch; }
+        .chat-empty { margin:auto; opacity:.5; font-size:.85rem; text-align:center; }
+        .chat-msg { max-width:82%; display:flex; flex-direction:column; }
+        .chat-msg.mine { align-self:flex-end; align-items:flex-end; }
+        .chat-msg.theirs { align-self:flex-start; align-items:flex-start; }
+        .chat-name { font-size:.68rem; opacity:.65; margin:0 6px 2px; font-weight:700; }
+        .chat-bubble { padding:8px 12px; border-radius:16px; word-break:break-word; font-size:.92rem; line-height:1.3; }
+        .mine .chat-bubble { background:var(--blue); border-bottom-right-radius:4px; }
+        .theirs .chat-bubble { background:#485460; border-bottom-left-radius:4px; }
+        .chat-bubble.gif-bubble { background:transparent; padding:0; }
+        .chat-gif { width:84px; height:84px; display:block; }
+        .gif-fallback { display:inline-block; font-size:44px; line-height:1; animation:gifBounce .8s infinite; }
+        @keyframes gifBounce { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-8px) scale(1.12)} }
+        #chat-picker { display:none; border-top:1px solid #444; background:#222a2e; }
+        .picker-tabs { display:flex; }
+        .picker-tab { flex:1; padding:8px; background:none; border:none; color:#fff; font-weight:800; cursor:pointer; opacity:.55; border-bottom:2px solid transparent; }
+        .picker-tab.active { opacity:1; border-bottom-color:var(--yellow); }
+        .picker-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:4px; padding:8px; max-height:150px; overflow-y:auto; }
+        .picker-grid button { background:none; border:none; font-size:26px; padding:4px; border-radius:10px; cursor:pointer; line-height:1.1; }
+        .picker-grid button:active { background:rgba(255,255,255,.15); }
+        .picker-grid.gifs { grid-template-columns:repeat(auto-fill,minmax(60px,1fr)); }
+        .picker-grid.gifs img, .picker-grid.gifs .gif-fallback { width:48px; height:48px; font-size:34px; display:block; margin:auto; }
+        .chat-input-row { display:flex; gap:6px; padding:8px; border-top:1px solid #444; align-items:center; }
+        .chat-input-row input { margin:0; padding:10px 12px; flex:1; min-width:0; font-size:16px; }
+        .chat-icon-btn { width:42px; height:42px; flex:0 0 auto; border-radius:50%; border:none; background:#485460; color:#fff; font-size:20px; cursor:pointer; padding:0; }
+        .chat-send { background:var(--green); font-weight:900; }
+
         @media (max-height:480px) {
             .header { padding:6px 12px; }
             #turn-indicator { font-size:1rem !important; }
@@ -83,11 +135,37 @@
 <body>
 
     <div id="game-notification">UNO!</div>
+    <div id="chat-toasts"></div>
+
+    <button id="chat-fab" onclick="toggleChat()" aria-label="Open chat">&#128172;<span class="chat-badge" id="chat-badge-fab">0</span></button>
+
+    <div id="chat-panel">
+        <div class="chat-head"><span>&#128172; ROOM CHAT</span><button class="chat-close" onclick="toggleChat()">&#10005;</button></div>
+        <div id="chat-list"><div class="chat-empty" id="chat-empty">No messages yet.<br>Say hi or send a reaction!</div></div>
+        <div id="chat-picker">
+            <div class="picker-tabs">
+                <button class="picker-tab active" id="tab-emoji" onclick="switchPickerTab('emoji')">&#128578; Emoji</button>
+                <button class="picker-tab" id="tab-gif" onclick="switchPickerTab('gif')">&#127916; GIF</button>
+            </div>
+            <div class="picker-grid" id="picker-emoji"></div>
+            <div class="picker-grid gifs" id="picker-gif" style="display:none;"></div>
+        </div>
+        <div class="chat-input-row">
+            <button class="chat-icon-btn" onclick="togglePicker()" aria-label="Emoji and GIFs">&#128512;</button>
+            <input type="text" id="chat-input" placeholder="Type a message..." maxlength="200" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-icon-btn chat-send" onclick="sendChat()" aria-label="Send">&#10148;</button>
+        </div>
+    </div>
 
     <div id="lobby-overlay" class="overlay">
         <div class="modal">
             <h1 style="color: var(--red); font-size: 3rem; margin: 0;">UNO</h1>
             <h3 style="margin-bottom: 20px; letter-spacing: 5px;">PRO</h3>
+            <div id="rejoin-box">
+                <div style="font-weight:800;">&#128260; You were in a game</div>
+                <div id="rejoin-label" style="opacity:.85; font-size:.9rem; margin-top:4px;"></div>
+                <button class="btn btn-primary" onclick="rejoinSaved()">Rejoin Game</button>
+            </div>
             <input type="text" id="userName" placeholder="Enter Nickname" maxlength="14">
             <button class="btn btn-primary" onclick="createRoom()">Create Room</button>
             <div style="margin: 15px 0; color: #777; font-weight: bold;">OR</div>
@@ -125,7 +203,7 @@
             <table class="rank-table" id="rank-list"></table>
             <p id="replay-wait" style="display:none; color:var(--yellow); font-weight:700;">Waiting for host to start the next match...</p>
             <button id="host-replay-btn" class="btn btn-primary" style="display:none;" onclick="handleStartGame()">Play Again</button>
-            <button class="btn btn-secondary" onclick="location.reload()">Exit to Lobby</button>
+            <button class="btn btn-secondary" onclick="exitToLobby()">Exit to Lobby</button>
         </div>
     </div>
 
@@ -167,7 +245,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, update, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, update, get, runTransaction, push, remove, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
 
         // Updated Firebase configuration
         const firebaseConfig = {
@@ -184,7 +262,16 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        let myId = 'p_' + Math.random().toString(36).substr(2, 6);
+        // Safe storage helpers (storage can be blocked in private mode)
+        const store = {
+            get(k, area) { try { return (area || localStorage).getItem(k); } catch(e) { return null; } },
+            set(k, v, area) { try { (area || localStorage).setItem(k, v); } catch(e) {} },
+            del(k, area) { try { (area || localStorage).removeItem(k); } catch(e) {} }
+        };
+        // Player id survives a page refresh (sessionStorage) so a reload puts you back in your own seat
+        let myId = store.get('uno_pid', sessionStorage) || ('p_' + Math.random().toString(36).substr(2, 6));
+        store.set('uno_pid', myId, sessionStorage);
+        const saveSession = () => store.set('uno_session', JSON.stringify({ room: roomCode, name: myName }));
         let myName = "", roomCode = "", isHost = false, gameState = null;
         let pendingWildIndex = null;
         let hasShoutedUno = false;
@@ -217,45 +304,121 @@
                 lastEvent: ""
             };
             set(ref(db, 'rooms/' + roomCode), initData).catch(dbError);
+            saveSession();
             initListeners();
         };
 
-        window.joinRoom = async function() {
-            myName = document.getElementById('userName').value.trim();
-            roomCode = document.getElementById('joinCode').value.trim();
-            if(!myName || !roomCode) return alert("Missing details!");
+        window.joinRoom = function() {
+            const name = document.getElementById('userName').value.trim();
+            const code = document.getElementById('joinCode').value.trim();
+            if(!name || !code) return alert("Missing details!");
+            return enterRoom(name, code, false);
+        };
+
+        // Joins a room. Also handles re-entering a game that is already in progress:
+        //  - same device/tab  -> your own seat is found by id
+        //  - left / closed the tab -> your seat is reclaimed by your nickname (or the "Rejoin Game" button)
+        async function enterRoom(name, code, explicitRejoin) {
+            myName = name; roomCode = code;
             try {
                 const snap = await get(ref(db, 'rooms/' + roomCode));
-                if(!snap.exists()) return alert("Room not found!");
+                if(!snap.exists()) { store.del('uno_session'); return alert("Room not found!"); }
                 const data = snap.val();
-                const already = (data.players || []).some(p => p.id === myId);
-                if(!already && data.status !== 'lobby') return alert("Game already in progress!");
+                const players = data.players || [];
+                const already = players.some(p => p.id === myId);
+                const sameName = players.find(p => p.name.trim().toLowerCase() === myName.toLowerCase());
+                let rejoined = false;
+
                 if(!already) {
-                    await runTransaction(ref(db, 'rooms/' + roomCode + '/players'), (players) => {
-                        if(!players) return players;
-                        if(players.some(p => p.id === myId)) return players;
-                        return [...players, { id: myId, name: myName, cards: [], score: 0 }];
-                    });
+                    if(sameName && (data.status !== 'lobby' || explicitRejoin)) {
+                        // Take over the seat of the player who left (keeps their cards, score and turn order)
+                        const oldId = sameName.id;
+                        await runTransaction(ref(db, 'rooms/' + roomCode + '/players'), (pl) => {
+                            if(!pl) return pl;
+                            if(pl.some(p => p.id === myId)) return pl;
+                            const i = pl.findIndex(p => p.id === oldId);
+                            if(i < 0) return pl;
+                            const copy = [...pl];
+                            copy[i] = { ...copy[i], id: myId };
+                            return copy;
+                        });
+                        if(data.host === oldId) await update(ref(db, 'rooms/' + roomCode), { host: myId });
+                        myName = sameName.name;
+                        data.host = (data.host === oldId) ? myId : data.host;
+                        rejoined = true;
+                    } else if(data.status !== 'lobby') {
+                        return alert("Game already in progress!\nTo rejoin, enter the exact nickname you played with.");
+                    } else {
+                        await runTransaction(ref(db, 'rooms/' + roomCode + '/players'), (pl) => {
+                            if(!pl) return pl;
+                            if(pl.some(p => p.id === myId)) return pl;
+                            return [...pl, { id: myId, name: myName, cards: [], score: 0 }];
+                        });
+                    }
+                } else {
+                    myName = players.find(p => p.id === myId).name;
+                    rejoined = data.status !== 'lobby';
                 }
+
                 isHost = data.host === myId;
+                saveSession();
+                if(rejoined) upd({ lastEvent: `🔁 ${myName} rejoined the game!` });
                 initListeners();
             } catch(e) { alert("Could not connect: " + e.message); }
+        }
+
+        window.rejoinSaved = function() {
+            let sess = null;
+            try { sess = JSON.parse(store.get('uno_session') || 'null'); } catch(e) {}
+            if(!sess) return;
+            enterRoom(sess.name, sess.room, true);
         };
+
+        window.exitToLobby = function() {
+            store.del('uno_session');
+            location.reload();
+        };
+
+        // On page load: offer to rejoin the last room if it is still alive
+        (async function checkSavedSession() {
+            try {
+                const sess = JSON.parse(store.get('uno_session') || 'null');
+                if(!sess || !sess.room) return;
+                document.getElementById('userName').value = sess.name || '';
+                const snap = await get(ref(db, 'rooms/' + sess.room));
+                if(!snap.exists()) { store.del('uno_session'); return; }
+                const st = snap.val().status;
+                document.getElementById('rejoin-label').innerHTML =
+                    `Room <b style="color:var(--yellow)">${esc(sess.room)}</b> as <b>${esc(sess.name)}</b> (${st === 'playing' ? 'game in progress' : st === 'lobby' ? 'in lobby' : 'match finished'})`;
+                document.getElementById('rejoin-box').style.display = 'block';
+            } catch(e) { /* offline / rules - ignore */ }
+        })();
 
         function initListeners() {
             document.getElementById('lobby-overlay').style.display = 'none';
             document.getElementById('waiting-overlay').style.display = 'flex';
             document.getElementById('display-code').innerText = roomCode;
 
+            initChat();
+
+            let lastSig = '', firstSnap = true;
             onValue(ref(db, 'rooms/' + roomCode), (snap) => {
                 const oldStatus = gameState?.status;
                 gameState = snap.val();
                 if(!gameState) return;
+
+                // Chat messages live inside the room node; ignore chat-only changes here
+                // so they don't re-trigger game notifications or re-render the hand.
+                const sig = JSON.stringify({ ...gameState, chat: null });
+                const changed = sig !== lastSig;
+                lastSig = sig;
+                if(!changed && !firstSnap) return;
                 
-                // Show Notifications (UNO Shout / Win)
-                if(gameState.lastEvent && gameState.lastEvent !== "") {
+                // Show Notifications (UNO Shout / Win) - not the stale one when (re)joining
+                if(!firstSnap && gameState.lastEvent && gameState.lastEvent !== "") {
                     showUINotif(gameState.lastEvent);
                 }
+                firstSnap = false;
 
                 if(oldStatus !== 'ended' && gameState.status === 'ended') {
                     triggerConfetti();
@@ -271,6 +434,122 @@
             el.style.display = 'block';
             setTimeout(() => { el.style.display = 'none'; }, 3000);
         }
+
+        // --- CHAT + EMOJI / GIF ---
+        const EMOJIS = ['😀','😂','🤣','😊','😍','😘','😎','🤩','🥳','😏','😜','🤪','🤔','🙄','😴','😭','😡','🤬','😱','😅','😇','🥺','🤯','🤝',
+                        '👍','👎','👏','🙌','🙏','💪','👀','🔥','💯','✨','🎉','🎊','💔','❤','💀','👻','🤡','😈','🍀','⭐','⚡','🎯','🏆','🃏'];
+        const GIFS = ['😂','🤣','😍','😎','😭','😡','😱','🥳','🤔','🤯','😴','🙄','👍','👏','🔥','💀','🎉','💔','😈','🥶','😜','😀','💖','🤝'];
+        // Animated emoji GIFs (Google Noto). If one can't load, a CSS-animated emoji is shown instead.
+        const gifUrl = (e) => 'https://fonts.gstatic.com/s/e/notoemoji/latest/' + [...e].map(c => c.codePointAt(0).toString(16)).join('_') + '/512.gif';
+        const gifHTML = (e, cls) => `<img class="${cls}" src="${gifUrl(e)}" alt="${e}" loading="lazy" onerror="var s=document.createElement('span');s.className='gif-fallback';s.textContent=this.alt;this.replaceWith(s)">`;
+
+        let chatStarted = false, chatReady = false, chatOpen = false, unreadCount = 0, lastChatSend = 0;
+        const chatSeen = new Set(), chatKeys = [];
+
+        function initChat() {
+            document.getElementById('chat-fab').style.display = 'flex';
+            if(chatStarted) return;
+            chatStarted = true;
+            document.getElementById('picker-emoji').innerHTML = EMOJIS.map(e => `<button type="button" onclick="addEmojiToInput('${e}')">${e}</button>`).join('');
+            document.getElementById('picker-gif').innerHTML = GIFS.map(e => `<button type="button" onclick="sendGif('${e}')">${gifHTML(e, '')}</button>`).join('');
+
+            const q = query(ref(db, 'rooms/' + roomCode + '/chat'), limitToLast(60));
+            onChildAdded(q, (snap) => addChatMsg(snap.key, snap.val()), dbError);
+            // child_added for existing history fires before this; after it, new messages are "live"
+            onValue(q, () => { chatReady = true; }, { onlyOnce: true });
+        }
+
+        function addChatMsg(key, m) {
+            if(!m || chatSeen.has(key)) return;
+            chatSeen.add(key); chatKeys.push(key);
+            const isGif = m.type === 'gif' && GIFS.includes(m.e);
+            const mine = m.id === myId;
+            const list = document.getElementById('chat-list');
+            const empty = document.getElementById('chat-empty');
+            if(empty) empty.remove();
+            const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+            const el = document.createElement('div');
+            el.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
+            el.innerHTML = `<div class="chat-name">${mine ? 'You' : esc(m.name || 'Player')}</div>
+                <div class="chat-bubble ${isGif ? 'gif-bubble' : ''}">${isGif ? gifHTML(m.e, 'chat-gif') : esc(m.text || '')}</div>`;
+            list.appendChild(el);
+            if(nearBottom || mine || chatOpen) list.scrollTop = list.scrollHeight;
+
+            if(chatReady && !mine && !chatOpen) {
+                unreadCount++;
+                updateChatBadge();
+                showChatToast(m, isGif);
+            }
+        }
+
+        function showChatToast(m, isGif) {
+            const box = document.getElementById('chat-toasts');
+            while(box.children.length >= 3) box.firstChild.remove();
+            const t = document.createElement('div');
+            t.className = 'chat-toast';
+            t.innerHTML = (isGif ? gifHTML(m.e, 'toast-gif') : '') +
+                `<div><div class="toast-name">&#128172; ${esc(m.name || 'Player')}</div><div class="toast-text">${isGif ? 'sent a reaction' : esc(m.text || '')}</div></div>`;
+            t.onclick = () => { t.remove(); openChat(); };
+            box.appendChild(t);
+            setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 4000);
+        }
+
+        function updateChatBadge() {
+            const b = document.getElementById('chat-badge-fab');
+            b.style.display = unreadCount > 0 ? 'flex' : 'none';
+            b.innerText = unreadCount > 9 ? '9+' : unreadCount;
+        }
+
+        function openChat() {
+            chatOpen = true;
+            unreadCount = 0; updateChatBadge();
+            document.getElementById('chat-panel').style.display = 'flex';
+            document.getElementById('chat-toasts').innerHTML = '';
+            const list = document.getElementById('chat-list');
+            list.scrollTop = list.scrollHeight;
+        }
+        function closeChat() {
+            chatOpen = false;
+            document.getElementById('chat-panel').style.display = 'none';
+            document.getElementById('chat-picker').style.display = 'none';
+        }
+        window.toggleChat = function() { chatOpen ? closeChat() : openChat(); };
+        window.togglePicker = function() {
+            const p = document.getElementById('chat-picker');
+            p.style.display = p.style.display === 'block' ? 'none' : 'block';
+        };
+        window.switchPickerTab = function(tab) {
+            document.getElementById('picker-emoji').style.display = tab === 'emoji' ? 'grid' : 'none';
+            document.getElementById('picker-gif').style.display = tab === 'gif' ? 'grid' : 'none';
+            document.getElementById('tab-emoji').classList.toggle('active', tab === 'emoji');
+            document.getElementById('tab-gif').classList.toggle('active', tab === 'gif');
+        };
+        window.addEmojiToInput = function(e) {
+            const inp = document.getElementById('chat-input');
+            if(inp.value.length < 200) inp.value += e;
+        };
+
+        function pushChat(payload) {
+            const now = Date.now();
+            if(now - lastChatSend < 400) return;
+            lastChatSend = now;
+            push(ref(db, 'rooms/' + roomCode + '/chat'), { id: myId, name: myName, t: now, ...payload }).catch(dbError);
+            // keep the database small: drop the oldest messages
+            while(chatKeys.length > 80) remove(ref(db, 'rooms/' + roomCode + '/chat/' + chatKeys.shift())).catch(() => {});
+        }
+        window.sendChat = function() {
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim().slice(0, 200);
+            if(!text) return;
+            pushChat({ type: 'text', text });
+            inp.value = '';
+        };
+        window.sendGif = function(e) {
+            if(!GIFS.includes(e)) return;
+            pushChat({ type: 'gif', e });
+            document.getElementById('chat-picker').style.display = 'none';
+        };
+        document.addEventListener('keydown', (ev) => { if(ev.key === 'Escape' && chatOpen) closeChat(); });
 
         // --- GAME LOGIC ---
         window.setStartCards = function(n) {
